@@ -23,3 +23,5 @@ class StockOrder(BaseModel):
     quantity: int
     order_date: str
     order_id: int
+
+
