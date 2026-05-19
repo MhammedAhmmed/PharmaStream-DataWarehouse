@@ -1,3 +1,0 @@
-source_factory,target_medicine,quantity,target_stock,order_id,date,nonce,signature
-factory_1,Panadol,100,stock_1,order_001,2024-03-01,nonce_tx1,signature_tx1
-factory_2,Aspirin,200,stock_2,order_002,2024-03-02,nonce_tx2,signature_tx2

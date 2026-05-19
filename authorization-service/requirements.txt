@@ -1,4 +1,0 @@
-confluent-kafka
-pydantic
-psycopg2-binary
-cryptography
