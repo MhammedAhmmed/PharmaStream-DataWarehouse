@@ -1,0 +1,3 @@
+stock,medicine_name,quantity,order_date,order_id,nonce,signature
+stock_1,Panadol,50,2024-03-05,order_stock_1,nonce_so1,signature_so1
+stock_2,Aspirin,30,2024-03-06,order_stock_2,nonce_so2,signature_so2
