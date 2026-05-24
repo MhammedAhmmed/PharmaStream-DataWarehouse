@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: validation_Postgres
+    environment:
+      POSTGRES_DB: validation_DB
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+    ports:
+      - "5433:5432"    # it will run on 5433 on host to avoid conflict with Abderaziq postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend/tracker
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=validation_DB
+      - DB_USER=postgres
+      - DB_PASSWORD=mysecretpassword
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5175:5175"
+    environment:
+      - VITE_API_URL=http://localhost:8002
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
