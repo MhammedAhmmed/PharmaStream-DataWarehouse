@@ -1,0 +1,117 @@
+topic_name: 'medicine_production'
+description: Factory produce master-cartons of some medicine (insert a record in the master-cartons table and make the factory is the holder)
+message_formate:
+{
+  "medicine_name": "",
+  "factory": "",
+  "serial_number": "",
+  "production_date": "",
+  "expiry_date": "",
+  "quantity": ""
+  "sign": ""
+}
+==========================================================================
+topic_name: 'stock_orders'
+description: stock make order from specific factory about required master-cartons of some medicine
+message_formate:
+{
+  "stock": "",
+  "nonce": "",
+  "factory": "",
+  "medicine_name": "",
+  "quantity": "",
+  "order_date": "",
+  "order_id": "",
+  "sign": ""
+}
+==========================================================================
+topic_name: 'factory_transfers'
+description: factory transfers the required master-cartons of some medicine to the requested stock (change the holder of the master-cartons)
+message_formate:
+{
+  "source_factory": "",
+  "target_medicine": "",
+  "quantity": "",
+  "ssn_list": [], --------> new added field
+  "target_stock": "",
+  "order_id": "",
+  "date": "",
+  "sign": ""
+}
+==========================================================================
+topic_name: 'pharmacy_orders'
+description: pharmacy make order from specific stock about required master-cartons of some medicine
+message_formate:
+{
+"pharmacy": '',
+"nonce": '',
+"stock": '',
+"medicine_name": '',
+"quantity": '',
+"order_date": '',
+"order_id": '',
+'sign': ''
+}
+==========================================================================
+topic_name: 'stock_transfers'
+description: stock transfers the required master-cartons of some medicine to the requested pharmacy (change the holder of the master-cartons)
+message_formate:
+ {
+  "source_stock": "",
+  "target_medicine": "",
+  "quantity": "",
+  "ssn_list": [], --------> new added field
+  "target_pharmacy": "",
+  "order_id": "",
+  "date": "",
+  "sign": ""
+}
+==========================================================================
+topic_name: 'patient-prescription-generation'
+description: physician writes prescriptions for patients
+message_formate:
+{
+'prescription_id': '',
+'creation_date': '',
+'expiry_date': '',
+'prescription_status': '',
+'patient_info': {
+    'ssn': '',
+    'name': '',
+},
+'drug_info': {
+    'name': '',
+    'frequency': '',
+},
+'physician_info': {
+    'ssn': '',
+    'name': '',
+},
+'sign': ''
+}
+==========================================================================
+topic_name: 'patient-prescription-dispensing'
+description: pharmacy dispenses the patient prescription
+message_formate:
+{
+'pharmacy_id': '',
+'pharmacy_name': '',
+'prescription_id': '',
+'patient_ssn': '',
+'medicine': '',
+'signed_date': '',
+'frequency': '',
+'ssn_list': [] -> new added field
+'prescription_status': '',
+'sign': ''
+}
+==========================================================================
+NOTE!:
+	*- New field added in the message format of 'patient-prescription-dispensing' stream topic
+	*- the new field added is list of dictionary as {'ssn': '', 'quantity': ''}, as quantity means the taken amount from that master_carton
+	- 'stock_orders' topic, the field that called 'user' is not included in the message event as it is written in the old sent streams before (I think it is typo)
+	-'patient-prescription-retry' topic will be removed
+	- Undispensed prescriptions (OUT of STOCK or PARTIAL QUANTITY cases) will be pushed again in the 'patient-prescription-generation' topic
+	- Any marked fields as a new added field should be taken into consideration until now
+	- Any updates will be notified later ISA
+
