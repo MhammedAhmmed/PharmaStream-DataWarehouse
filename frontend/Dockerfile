@@ -14,5 +14,5 @@ COPY . .
 # Expose the requested port
 EXPOSE 5175
 
-# Run the Vite development server
-CMD ["npm", "run", "dev"]
+# Run the Vite development server and expose it to the container network
+CMD ["npm", "run", "dev", "--", "--host"]

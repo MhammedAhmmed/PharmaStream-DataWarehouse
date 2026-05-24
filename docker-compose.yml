@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  db:
+  validation_db:
     image: postgres:15
     container_name: validation_Postgres
     environment:
@@ -11,33 +11,35 @@ services:
     ports:
       - "5433:5432"    # it will run on 5433 on host to avoid conflict with Abderaziq postgres
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_validation_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d validation_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  backend:
-    build:
-      context: ./backend/tracker
-      dockerfile: Dockerfile
+  tracker_backend:
+    image: mahmoudabdelghany015/tracker_backend:latest
     ports:
       - "8002:8002"
     environment:
-      - DB_HOST=db
+      - DB_HOST=validation_db
       - DB_PORT=5432
       - DB_NAME=validation_DB
       - DB_USER=postgres
       - DB_PASSWORD=mysecretpassword
     depends_on:
-      - db
+      validation_db:
+        condition: service_healthy
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+  tracker_frontend:
+    image: mahmoudabdelghany015/tracker_frontend:latest
     ports:
       - "5175:5175"
     environment:
       - VITE_API_URL=http://localhost:8002
     depends_on:
-      - backend
+      - tracker_backend
 
 volumes:
-  postgres_data:
+  postgres_validation_data:
