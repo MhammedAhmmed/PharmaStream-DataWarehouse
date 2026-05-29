@@ -67,19 +67,14 @@ def get_patients_data(serial_number):
 
 @csrf_exempt
 def track_medicine_box(request):
-    # 1. Handle the CORS preflight request coming from React
-    if request.method == 'OPTIONS':
-        response = JsonResponse({})
-        response['Access-Control-Allow-Origin'] = '*'
-        response['Access-Control-Allow-Methods'] = 'POST, OPTIONS'
-        response['Access-Control-Allow-Headers'] = 'Content-Type'
-        return response
+    print(f"\n--- Incoming {request.method} request to track_medicine_box ---")
 
     # 2. Handle the actual POST request
     if request.method == 'POST':
         try:
             body = json.loads(request.body)
             serial_number = body.get('serial_number')
+            print(f"Tracking requested for serial: {serial_number}")
 
             if not serial_number:
                 return JsonResponse({"error": "serial_number is required"}, status=400)
@@ -130,9 +125,7 @@ def track_medicine_box(request):
                 response_data["patients"] = patient_names
 
             # Allow React to read the POST response
-            response = JsonResponse(response_data, status=200)
-            response['Access-Control-Allow-Origin'] = '*' 
-            return response
+            return JsonResponse(response_data, status=200)
 
         except json.JSONDecodeError:
             return JsonResponse({"error": "Invalid JSON"}, status=400)

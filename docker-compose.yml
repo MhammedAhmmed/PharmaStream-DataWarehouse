@@ -36,8 +36,8 @@ services:
     image: mahmoudabdelghany015/tracker_frontend:latest
     ports:
       - "5175:5175"
-    environment:
-      - VITE_API_URL=http://localhost:8002
+    # environment:
+    #   - VITE_API_URL=http://localhost:8002
     depends_on:
       - tracker_backend
 

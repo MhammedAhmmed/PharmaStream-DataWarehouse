@@ -19,21 +19,17 @@ export interface MedicinePathData {
   
   packs_sold_to?: string[];
 }
-
-/**
- * Fetches the medicine trace history from the Django backend.
- */
 export async function lookupMedicine(serial: string): Promise<MedicinePathData | null> {
   try {
-    // IMPORTANT: Make sure this URL matches what you set in your Django urls.py
-    // It might be 'http://localhost:8000/track_medicine_box/' depending on your routing
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8002';
-    const response = await fetch(`${apiUrl}/api/track-box/`, {
+    // Dynamically use the current hostname (IP or domain) the browser is visiting.
+    // This allows it to work on localhost, 74.242.x.x, or any real domain automatically!
+    const baseUrl = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8002`;
+    
+    const response = await fetch(`${baseUrl}/api/track-box/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      // Send the serial exactly how the Django view expects it
       body: JSON.stringify({ serial_number: serial.trim() }), 
     });
 
@@ -47,7 +43,6 @@ export async function lookupMedicine(serial: string): Promise<MedicinePathData |
 
     const data = await response.json();
 
-    // Map the new Django JSON response back to your React interface keys
     return {
       medicine_name: data.medicine_name,
       effective_ingredient: data.effective_ingredient,
@@ -58,7 +53,6 @@ export async function lookupMedicine(serial: string): Promise<MedicinePathData |
       production_date: data.production_date,
       expiry_date: data.expiry_date,
       
-      // These will naturally be undefined if the backend didn't send them
       stock_shipped_to: data.stock,
       stock_location: data.stock_place,
       
@@ -73,7 +67,3 @@ export async function lookupMedicine(serial: string): Promise<MedicinePathData |
     return null;
   }
 }
-
-// Dummy serials for testing different lifecycle stages
-export const sampleSerials = [
-];
