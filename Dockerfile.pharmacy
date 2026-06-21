@@ -1,0 +1,23 @@
+FROM python:3.10.12-slim
+LABEL authors="mahmoudabdelghany015"
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH="/app"
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY classes/pharmacy.py /app/classes/
+COPY medicine.json /app
+COPY setup_files/pharmacies.csv /app/setup_files/
+COPY setup_files/patients.csv /app/setup_files/
+COPY sim_clock.py /app
+COPY utils.py /app
+COPY config.py /app
+
+
+WORKDIR /app/classes
+CMD ["python3", "pharmacy.py"]

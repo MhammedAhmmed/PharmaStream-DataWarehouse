@@ -1,0 +1,282 @@
+{
+  "Panadol": {
+    "effective_ingredient": "Paracetamol",
+    "max_number_per_patient": 3,
+    "max_number_per_stock": 1980,
+    "max_number_per_pharmacy": 42,
+    "description_and_primary_usage": "Analgesic and antipyretic; used for mild to moderate pain relief and fever reduction.",
+    "target_diseases": [
+      "Fever",
+      "Headache",
+      "Muscle Pain",
+      "Toothache",
+      "Common Cold"
+    ]
+  },
+  "Augmentin": {
+    "effective_ingredient": "Amoxicillin + Clavulanic Acid",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 1320,
+    "max_number_per_pharmacy": 28,
+    "description_and_primary_usage": "Broad-spectrum antibiotic; treats respiratory, urinary, and skin bacterial infections.",
+    "target_diseases": [
+      "Pneumonia",
+      "Sinusitis",
+      "Otitis Media",
+      "Urinary Tract Infection",
+      "Skin Infection"
+    ]
+  },
+  "Clexane": {
+    "effective_ingredient": "Enoxaparin Sodium",
+    "max_number_per_patient": 1,
+    "max_number_per_stock": 560,
+    "max_number_per_pharmacy": 14,
+    "description_and_primary_usage": "Anticoagulant; prevents and treats deep vein thrombosis and pulmonary embolism.",
+    "target_diseases": [
+      "Deep Vein Thrombosis",
+      "Pulmonary Embolism",
+      "Angina",
+      "Heart Attack",
+      "Blood Clots"
+    ]
+  },
+  "Hibiotic": {
+    "effective_ingredient": "Amoxicillin + Clavulanic Acid",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 1180,
+    "max_number_per_pharmacy": 25,
+    "description_and_primary_usage": "Antibiotic (Penicillin type); similar to Augmentin, used for various bacterial infections.",
+    "target_diseases": [
+      "Pneumonia",
+      "Sinusitis",
+      "Bronchitis",
+      "Urinary Tract Infection",
+      "Skin Infection"
+    ]
+  },
+  "Controloc": {
+    "effective_ingredient": "Pantoprazole",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 780,
+    "max_number_per_pharmacy": 16,
+    "description_and_primary_usage": "Proton Pump Inhibitor (PPI); treats GERD, stomach ulcers, and reduces stomach acid.",
+    "target_diseases": [
+      "GERD",
+      "Stomach Ulcer",
+      "Gastritis",
+      "Zollinger-Ellison Syndrome",
+      "Esophagitis"
+    ]
+  },
+  "Concor": {
+    "effective_ingredient": "Bisoprolol Fumarate",
+    "max_number_per_patient": 3,
+    "max_number_per_stock": 1785,
+    "max_number_per_pharmacy": 18,
+    "description_and_primary_usage": "Beta-blocker; primarily used for hypertension (high blood pressure) and heart failure.",
+    "target_diseases": [
+      "Hypertension",
+      "Heart Failure",
+      "Angina",
+      "Arrhythmia",
+      "Tachycardia"
+    ]
+  },
+  "Alphintern": {
+    "effective_ingredient": "Trypsin + Chymotrypsin",
+    "max_number_per_patient": 4,
+    "max_number_per_stock": 1070,
+    "max_number_per_pharmacy": 22,
+    "description_and_primary_usage": "Anti-inflammatory and anti-edematous; used to reduce swelling after injury or surgery.",
+    "target_diseases": [
+      "Inflammation",
+      "Edema",
+      "Sports Injury",
+      "Post-Surgical Swelling",
+      "Hematoma"
+    ]
+  },
+  "Erec": {
+    "effective_ingredient": "Sildenafil",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 744,
+    "max_number_per_pharmacy": 13,
+    "description_and_primary_usage": "PDE5 inhibitor; used for the treatment of erectile dysfunction.",
+    "target_diseases": [
+      "Erectile Dysfunction",
+      "Pulmonary Hypertension",
+      "Raynaud's Phenomenon",
+      "Sexual Dysfunction",
+      "Vasoconstriction"
+    ]
+  },
+  "Cataflam": {
+    "effective_ingredient": "Diclofenac Potassium",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 927,
+    "max_number_per_pharmacy": 19,
+    "description_and_primary_usage": "NSAID; rapid relief for acute pain and inflammation.",
+    "target_diseases": [
+      "Migraine",
+      "Menstrual Pain",
+      "Arthritis",
+      "Toothache",
+      "Back Pain"
+    ]
+  },
+  "Brufen": {
+    "effective_ingredient": "Ibuprofen",
+    "max_number_per_patient": 3,
+    "max_number_per_stock": 727,
+    "max_number_per_pharmacy": 15,
+    "description_and_primary_usage": "NSAID; used for pain relief, fever, and inflammation.",
+    "target_diseases": [
+      "Fever",
+      "Arthritis",
+      "Headache",
+      "Menstrual Pain",
+      "Muscle Pain"
+    ]
+  },
+  "Rani": {
+    "effective_ingredient": "Ranitidine / Famotidine",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 2060,
+    "max_number_per_pharmacy": 21,
+    "description_and_primary_usage": "H2 antagonist; used for heart burn and acidity.",
+    "target_diseases": [
+      "Heartburn",
+      "Stomach Ulcer",
+      "Gastritis",
+      "GERD",
+      "Indigestion"
+    ]
+  },
+  "Mixtard": {
+    "effective_ingredient": "Human Insulin",
+    "max_number_per_patient": 5,
+    "max_number_per_stock": 175,
+    "max_number_per_pharmacy": 9,
+    "description_and_primary_usage": "Biphasic insulin; used for the management of Diabetes Mellitus.",
+    "target_diseases": [
+      "Type 1 Diabetes",
+      "Type 2 Diabetes",
+      "Gestational Diabetes",
+      "Hyperglycemia",
+      "Diabetic Ketoacidosis"
+    ]
+  },
+  "Glucophage": {
+    "effective_ingredient": "Metformin",
+    "max_number_per_patient": 3,
+    "max_number_per_stock": 1410,
+    "max_number_per_pharmacy": 24,
+    "description_and_primary_usage": "Biguanide; first-line medication for Type 2 Diabetes.",
+    "target_diseases": [
+      "Type 2 Diabetes",
+      "Polycystic Ovary Syndrome",
+      "Insulin Resistance",
+      "Prediabetes",
+      "Metabolic Syndrome"
+    ]
+  },
+  "Amaryl": {
+    "effective_ingredient": "Glimepiride",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 702,
+    "max_number_per_pharmacy": 12,
+    "description_and_primary_usage": "Sulfonylurea; stimulates insulin secretion in Type 2 Diabetes.",
+    "target_diseases": [
+      "Type 2 Diabetes",
+      "Hyperglycemia",
+      "Metabolic Syndrome",
+      "Insulin Deficiency",
+      "Prediabetes"
+    ]
+  },
+  "Daflon": {
+    "effective_ingredient": "Diosmin + Hesperidin",
+    "max_number_per_patient": 4,
+    "max_number_per_stock": 322,
+    "max_number_per_pharmacy": 11,
+    "description_and_primary_usage": "Venotonic; used for chronic venous insufficiency and hemorrhoids.",
+    "target_diseases": [
+      "Hemorrhoids",
+      "Varicose Veins",
+      "Venous Insufficiency",
+      "Lymphedema",
+      "Leg Swelling"
+    ]
+  },
+  "Antinal": {
+    "effective_ingredient": "Nifuroxazide",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 818,
+    "max_number_per_pharmacy": 17,
+    "description_and_primary_usage": "Intestinal antiseptic; used for the treatment of acute diarrhea.",
+    "target_diseases": [
+      "Diarrhea",
+      "Gastroenteritis",
+      "Colitis",
+      "Food Poisoning",
+      "Intestinal Infection"
+    ]
+  },
+  "Zyrtec": {
+    "effective_ingredient": "Cetirizine",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 520,
+    "max_number_per_pharmacy": 10,
+    "description_and_primary_usage": "Antihistamine; used for allergic rhinitis and hives.",
+    "target_diseases": [
+      "Allergic Rhinitis",
+      "Hives",
+      "Hay Fever",
+      "Skin Allergy",
+      "Conjunctivitis"
+    ]
+  },
+  "Claritine": {
+    "effective_ingredient": "Loratadine",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 462,
+    "max_number_per_pharmacy": 9,
+    "description_and_primary_usage": "Non-sedating antihistamine; used for allergy relief.",
+    "target_diseases": [
+      "Hay Fever",
+      "Allergic Rhinitis",
+      "Hives",
+      "Skin Allergy",
+      "Conjunctivitis"
+    ]
+  },
+  "Voltaren": {
+    "effective_ingredient": "Diclofenac Sodium",
+    "max_number_per_patient": 2,
+    "max_number_per_stock": 812,
+    "max_number_per_pharmacy": 16,
+    "description_and_primary_usage": "NSAID; used for inflammatory conditions and joint pain.",
+    "target_diseases": [
+      "Arthritis",
+      "Osteoarthritis",
+      "Spondylitis",
+      "Muscle Pain",
+      "Back Pain"
+    ]
+  },
+  "Plavix": {
+    "effective_ingredient": "Clopidogrel",
+    "max_number_per_patient": 3,
+    "max_number_per_stock": 232,
+    "max_number_per_pharmacy": 8,
+    "description_and_primary_usage": "Antiplatelet; used to prevent cardiovascular events.",
+    "target_diseases": [
+      "Stroke",
+      "Heart Attack",
+      "Peripheral Artery Disease",
+      "Blood Clots",
+      "Angina"
+    ]
+  }
+}

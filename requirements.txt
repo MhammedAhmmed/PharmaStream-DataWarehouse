@@ -1,0 +1,5 @@
+confluent_kafka==2.13.0
+cryptography
+redis==7.4.0
+numpy==2.2.6
+psycopg2-binary

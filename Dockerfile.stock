@@ -1,0 +1,19 @@
+FROM python:3.10.12-slim
+LABEL authors="mahmoudabdelghany015"
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY Stock.py /app
+COPY medicine.json /app
+COPY new_distributors.json /app
+COPY sim_clock.py /app
+COPY utils.py /app
+COPY config.py /app
+
+CMD ["python3", "Stock.py"]

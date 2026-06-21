@@ -1,0 +1,271 @@
+{
+    "Servier_627": [
+        "Erec",
+        "Claritine",
+        "Voltaren",
+        "Cataflam"
+    ],
+    "Servier_525": [
+        "Alphintern",
+        "Amaryl",
+        "Antinal",
+        "Augmentin",
+        "Brufen",
+        "Claritine"
+    ],
+    "Servier_255": [
+        "Hibiotic",
+        "Voltaren",
+        "Alphintern",
+        "Zyrtec",
+        "Augmentin",
+        "Cataflam",
+        "Erec"
+    ],
+    "Amoun_684": [
+        "Rani",
+        "Daflon",
+        "Augmentin",
+        "Brufen",
+        "Alphintern",
+        "Zyrtec"
+    ],
+    "Amoun_351": [
+        "Zyrtec",
+        "Concor",
+        "Erec",
+        "Alphintern",
+        "Plavix",
+        "Antinal",
+        "Brufen"
+    ],
+    "Amoun_195": [
+        "Zyrtec",
+        "Cataflam",
+        "Mixtard",
+        "Concor",
+        "Plavix",
+        "Erec"
+    ],
+    "Novo Nordisk_383": [
+        "Panadol",
+        "Brufen",
+        "Alphintern",
+        "Antinal",
+        "Augmentin"
+    ],
+    "Novo Nordisk_21": [
+        "Alphintern",
+        "Rani",
+        "Panadol",
+        "Augmentin"
+    ],
+    "Novo Nordisk_135": [
+        "Rani",
+        "Cataflam",
+        "Voltaren",
+        "Panadol",
+        "Hibiotic",
+        "Plavix",
+        "Clexane"
+    ],
+    "Novartis_251": [
+        "Voltaren",
+        "Alphintern",
+        "Daflon",
+        "Erec",
+        "Amaryl"
+    ],
+    "Novartis_329": [
+        "Cataflam",
+        "Zyrtec",
+        "Antinal",
+        "Voltaren"
+    ],
+    "Novartis_877": [
+        "Zyrtec",
+        "Alphintern",
+        "Clexane",
+        "Augmentin"
+    ],
+    "Adwia_182": [
+        "Brufen",
+        "Clexane",
+        "Panadol",
+        "Controloc"
+    ],
+    "Adwia_175": [
+        "Hibiotic",
+        "Amaryl",
+        "Controloc",
+        "Concor",
+        "Brufen"
+    ],
+    "Adwia_180": [
+        "Cataflam",
+        "Voltaren",
+        "Claritine",
+        "Zyrtec"
+    ],
+    "GSK_208": [
+        "Panadol",
+        "Concor",
+        "Glucophage",
+        "Controloc"
+    ],
+    "GSK_489": [
+        "Mixtard",
+        "Controloc",
+        "Augmentin",
+        "Hibiotic",
+        "Amaryl",
+        "Erec"
+    ],
+    "GSK_909": [
+        "Clexane",
+        "Glucophage",
+        "Zyrtec",
+        "Controloc",
+        "Augmentin"
+    ],
+    "Bayer_258": [
+        "Alphintern",
+        "Rani",
+        "Amaryl",
+        "Mixtard",
+        "Erec",
+        "Voltaren",
+        "Controloc"
+    ],
+    "Bayer_902": [
+        "Brufen",
+        "Claritine",
+        "Rani",
+        "Alphintern",
+        "Augmentin"
+    ],
+    "Bayer_646": [
+        "Cataflam",
+        "Plavix",
+        "Brufen",
+        "Claritine",
+        "Zyrtec",
+        "Erec"
+    ],
+    "Merck_920": [
+        "Daflon",
+        "Panadol",
+        "Zyrtec",
+        "Voltaren",
+        "Mixtard"
+    ],
+    "Merck_896": [
+        "Amaryl",
+        "Alphintern",
+        "Controloc",
+        "Daflon",
+        "Brufen"
+    ],
+    "Merck_672": [
+        "Erec",
+        "Clexane",
+        "Voltaren",
+        "Rani",
+        "Cataflam",
+        "Controloc",
+        "Augmentin"
+    ],
+    "Abbott_591": [
+        "Claritine",
+        "Zyrtec",
+        "Glucophage",
+        "Antinal",
+        "Daflon",
+        "Mixtard",
+        "Erec"
+    ],
+    "Abbott_563": [
+        "Brufen",
+        "Erec",
+        "Alphintern",
+        "Glucophage",
+        "Rani"
+    ],
+    "Abbott_949": [
+        "Erec",
+        "Antinal",
+        "Clexane",
+        "Voltaren",
+        "Panadol"
+    ],
+    "Pharco_323": [
+        "Alphintern",
+        "Voltaren",
+        "Claritine",
+        "Mixtard"
+    ],
+    "Pharco_80": [
+        "Claritine",
+        "Alphintern",
+        "Cataflam",
+        "Concor",
+        "Augmentin"
+    ],
+    "Pharco_394": [
+        "Hibiotic",
+        "Augmentin",
+        "Panadol",
+        "Concor",
+        "Daflon"
+    ],
+    "Acino_767": [
+        "Erec",
+        "Augmentin",
+        "Antinal",
+        "Concor",
+        "Voltaren",
+        "Hibiotic",
+        "Amaryl"
+    ],
+    "Acino_51": [
+        "Brufen",
+        "Erec",
+        "Cataflam",
+        "Plavix",
+        "Clexane",
+        "Alphintern",
+        "Glucophage"
+    ],
+    "Acino_441": [
+        "Antinal",
+        "Glucophage",
+        "Controloc",
+        "Augmentin",
+        "Hibiotic",
+        "Panadol",
+        "Brufen"
+    ],
+    "Sanofi_878": [
+        "Hibiotic",
+        "Controloc",
+        "Antinal",
+        "Zyrtec",
+        "Augmentin",
+        "Alphintern",
+        "Mixtard"
+    ],
+    "Sanofi_782": [
+        "Mixtard",
+        "Rani",
+        "Alphintern",
+        "Hibiotic",
+        "Zyrtec",
+        "Augmentin"
+    ],
+    "Sanofi_7": [
+        "Concor",
+        "Panadol",
+        "Glucophage",
+        "Daflon"
+    ]
+}

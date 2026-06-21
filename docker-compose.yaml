@@ -1,0 +1,273 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------
+  # Core Infrastructure & Message Broker
+  # ---------------------------------------
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    hostname: kafka
+    container_name: stream
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_KRAFT_MODE: "true"
+      CLUSTER_ID: "Mk3OEYBSD34fcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_kraft:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------
+  # Databases & Caching
+  # ---------------------------------------
+  # Generator DB
+  postgres_mts:
+    image: postgres:15
+    hostname: postgres_mts
+    container_name: mts_postgres
+    environment:
+      POSTGRES_PASSWORD: 'SecureRandomPass123!'
+      POSTGRES_DB: 'mtsdb'
+      POSTGRES_USER: 'postgres'
+    command: -p 5000
+    ports:
+      - "5000:5000"    # it will run on 5000 on host to avoid conflict with Abderaziq postgres
+    volumes:
+      - postgres_mts_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  postgres:
+    image: postgres:16
+    container_name: auth_postgres
+    environment:
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_pass
+      POSTGRES_DB: auth_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: analytics_redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ---------------------------------------
+  # Authentication & Analytics Services
+  # ---------------------------------------
+  authorization-service:
+    image: mahmoudabdelghany015/authorization-service:latest
+    container_name: authorization_service
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  analytics-service:
+    image: mahmoudabdelghany015/analytics-service:latest
+    container_name: analytics_service
+    ports:
+      - "8000:8000"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ---------------------------------------
+  # Supply Chain Simulation Nodes
+  # ---------------------------------------
+  factory:
+    image: mahmoudabdelghany015/factory_sim:latest
+    container_name: factory_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    command: sh -c "sleep 60 && python3 Factory.py"
+
+  stock:
+    image: mahmoudabdelghany015/stock_sim:latest
+    container_name: stock_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    command: sh -c "sleep 240 && python3 Stock.py"
+
+  pharmacy:
+    image: mahmoudabdelghany015/pharmacy_sim:latest
+    container_name: pharmacy_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    command: sh -c "sleep 240 && python3 pharmacy.py"
+
+  physician:
+    image: mahmoudabdelghany015/physician_sim:latest
+    container_name: physician_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    command: sh -c "sleep 240 && python3 physician.py"
+
+
+
+# Validation and Tracking Services
+
+  validation_db:
+    image: postgres:15
+    container_name: validation_Postgres
+    environment:
+      POSTGRES_DB: validation_DB
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+    command: -p 5433
+    ports:
+      - "5433:5433"    # it will run on 5433 on host to avoid conflict with Abderaziq postgres
+    volumes:
+      - postgres_validation_data:/var/lib/postgresql/data
+      - ./validation_init.sql:/docker-entrypoint-initdb.d/validation_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d validation_DB -p 5433"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  tracker-backend:
+    image: mahmoudabdelghany015/tracker_backend:latest
+    ports:
+      - "8002:8002"
+    environment:
+      - DB_HOST=validation_db
+      - DB_PORT=5433
+      - DB_NAME=validation_DB
+      - DB_USER=postgres
+      - DB_PASSWORD=mysecretpassword
+    command: python manage.py runserver 0.0.0.0:8002
+    depends_on:
+      validation_db:
+        condition: service_healthy
+
+  tracker_frontend:
+    image: mahmoudabdelghany015/tracker_frontend:latest
+    ports:
+      - "5175:5175"
+    # environment:
+    #   - VITE_API_URL=http://localhost:8002
+    depends_on:
+      - tracker-backend
+
+  validator_frontend:
+    image: mohamedabdeljawad/validator_frontend:latest
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://validator-backend-server:8001
+    depends_on:
+      - validator-backend-server
+
+  validator-backend-server:
+    image: mohamedabdeljawad/validator_backend:latest
+    ports:
+      - "8001:8001"
+    environment:
+      - DB_HOST=validation_db
+      - DB_PORT=5433
+      - DB_NAME=validation_DB
+      - DB_USER=postgres
+      - DB_PASSWORD=mysecretpassword
+      - PYTHONPATH=/app:/app/playground
+    command: sh -c "python playground/run.py && python manage.py runserver 0.0.0.0:8001"
+    depends_on:
+      validation_db:
+        condition: service_healthy
+  
+
+
+  validator-backend-consumer:
+    image: mohamedabdeljawad/validator_backend:latest
+    environment:
+      - DB_HOST=validation_db
+      - DB_PORT=5433
+      - DB_NAME=validation_DB
+      - DB_USER=postgres
+      - DB_PASSWORD=mysecretpassword
+      - PYTHONPATH=/app:/app/playground
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    command: sh -c "sleep 60 & python playground/consumer/stream_consumer.py"
+    restart: always
+    depends_on:
+      validator-backend-server:
+        condition: service_started
+      validation_db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      
+    
+
+
+# ---------------------------------------
+# Persistent Storage Volumes
+# ---------------------------------------
+volumes:
+  kafka_kraft:
+  postgres_mts_data:
+  pgdata:
+  postgres_validation_data:

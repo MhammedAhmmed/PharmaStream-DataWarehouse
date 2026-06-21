@@ -1,0 +1,127 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------
+  # Core Infrastructure & Message Broker
+  # ---------------------------------------
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    hostname: kafka
+    container_name: stream
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_KRAFT_MODE: "true"
+      CLUSTER_ID: "Mk3OEYBSD34fcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_kraft:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------
+  # Database
+  # ---------------------------------------
+  postgres_mts:
+    image: postgres:15
+    hostname: postgres_mts
+    container_name: mts_postgres
+    environment:
+      POSTGRES_PASSWORD: 'SecureRandomPass123!'
+      POSTGRES_DB: 'mtsdb'
+      POSTGRES_USER: 'postgres'
+    command: -p 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - postgres_mts_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ---------------------------------------
+  # Supply Chain Simulation Nodes
+  # ---------------------------------------
+  factory:
+    image: mahmoudabdelghany015/factory_sim:latest
+    container_name: factory_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    volumes:
+      - .:/app
+    command: sh -c "sleep 10 && python3 Factory.py"
+
+  stock:
+    image: mahmoudabdelghany015/stock_sim:latest
+    container_name: stock_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+    volumes:
+      - .:/app
+    command: sh -c "sleep 15 && python3 Stock.py"
+
+  pharmacy:
+    image: mahmoudabdelghany015/pharmacy_sim:latest
+    container_name: pharmacy_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+      PYTHONPATH: "/app"
+    working_dir: /app/classes
+    volumes:
+      - .:/app
+    command: sh -c "sleep 15 && python3 pharmacy.py"
+
+  physician:
+    image: mahmoudabdelghany015/physician_sim:latest
+    container_name: physician_sim
+    depends_on:
+      - kafka
+      - postgres_mts
+    environment:
+      KAFKA_HOST: "kafka:9092"
+      MYSQL_HOST: "postgres_mts"
+      MYSQL_USER: "postgres"
+      MYSQL_PASSWORD: "SecureRandomPass123!"
+      DB_PORT: "5000"
+      PYTHONPATH: "/app"
+    working_dir: /app/classes
+    volumes:
+      - .:/app
+    command: sh -c "sleep 15 && python3 physician.py"
+
+volumes:
+  kafka_kraft:
+  postgres_mts_data:
