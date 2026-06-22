@@ -5,7 +5,7 @@ from enum import Enum
 
 class KafkaTopic(str, Enum):
     FACTORY_RESULTS   = "factory_transaction.results"
-    MEDICINE_RESULTS  = "medicine_creation.results"
+    MEDICINE_RESULTS  = "stock_pharmacy_txn.results"  ## insure from consume on the correcttopics
     DEAD_LETTER       = "authorization.dead_letter"
 
 
