@@ -27,7 +27,8 @@ TOPICS = {
     'pharmacy_order.results': 'pharmacy_order.results',
     'stock_pharmacy_txn.results': 'stock_pharmacy_txn.results',
     'prescription.results': 'prescription.results',
-    'dispensing.results': 'dispensing.results',
+    'dispensing.results': 'dispensing.results'
+    # 'dispensing.results': 'dispensing.results',
 }
 
 ALL_TOPICS = list(TOPICS.values())

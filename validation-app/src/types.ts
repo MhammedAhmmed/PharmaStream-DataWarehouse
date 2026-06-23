@@ -1,15 +1,13 @@
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
 export type Status = 'OPEN' | 'REVIEWED' | 'FALSE_POSITIVE' | 'CONFIRMED';
 export type StreamType =
-  | 'medicine_creation'
+  | 'medicine_production'
   | 'stock_order'
-  | 'factory_to_stock'
+  | 'factory_transfer'
   | 'pharmacy_order'
-  | 'stock_to_pharmacy'
+  | 'stock_transfer'
   | 'prescription'
-  | 'prescription_dispensing'
-  | 'dispensing'
-  | 'stock_transfer';
+  | 'dispensing';
 
 export interface Flag {
   id: number;

@@ -9,12 +9,16 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 
+from datetime import datetime as dt, time
+from django.http import HttpResponse
+from django.utils.timezone import make_aware
+from .report.report_generator import generate_fraud_report
+
 from .models import FlaggedEvent
 from .serializers import FlaggedEventListSerializer, FlaggedEventDetailSerializer
 PAGESIZE = 5
 
 class FlaggedEventListView(APIView):
-
 
     def get(self, request):
         flagged_events = (FlaggedEvent.objects
@@ -95,6 +99,103 @@ class FlaggedEventDetailView(APIView):
         serializer = FlaggedEventDetailSerializer(flagged_event, context={'request': request})
         return Response(serializer.data)
 
+# ── Use Case 3: Generate PDF report ───────────────────────────
+class FlaggedEventReportView(APIView):
+    """
+    GET /api/flagged-events/report/
+
+    Generates and downloads a PDF report of flagged events.
+
+    Query params (all optional):
+      date_from   YYYY-MM-DD  (inclusive, based on created_at)
+      date_to     YYYY-MM-DD  (inclusive, based on created_at)
+      severity    low | medium | high | critical
+      status      OPEN | REVIEWED | RESOLVED | FALSE_POSITIVE
+      stream_type medicine_production | stock_order | factory_transfer |
+                  pharmacy_order | stock_transfer | prescription | dispensing
+
+    Returns:
+      application/pdf — downloaded as fraud_report_<timestamp>.pdf
+    """
+
+    def get(self, request):
+
+        filters = {}
+        errors = []
+
+        # ── severity ──────────────────────────────────────────
+        severity = request.query_params.get('severity')
+        if severity:
+            if severity not in FlaggedEvent.Severity.values:
+                errors.append(f'Invalid severity. Choices: {FlaggedEvent.Severity.values}')
+            else:
+                filters['severity'] = severity
+
+        # ── status ────────────────────────────────────────────
+        event_status = request.query_params.get('status')
+        if event_status:
+            if event_status not in FlaggedEvent.Status.values:
+                errors.append(f'Invalid status. Choices: {FlaggedEvent.Status.values}')
+            else:
+                filters['status'] = event_status
+
+        # ── stream_type ───────────────────────────────────────
+        stream_type = request.query_params.get('stream_type')
+        if stream_type:
+            if stream_type not in FlaggedEvent.StreamType.values:
+                errors.append(f'Invalid stream_type. Choices: {FlaggedEvent.StreamType.values}')
+            else:
+                filters['stream_type'] = stream_type
+
+        # ── date_from ─────────────────────────────────────────
+        date_from = None
+        date_from_str = request.query_params.get('date_from')
+        if date_from_str:
+            try:
+                date_from = dt.strptime(date_from_str, '%Y-%m-%d').date()
+                filters['date_from'] = date_from_str
+            except ValueError:
+                errors.append('Invalid date_from. Use YYYY-MM-DD format.')
+
+        # ── date_to ───────────────────────────────────────────
+        date_to = None
+        date_to_str = request.query_params.get('date_to')
+        if date_to_str:
+            try:
+                date_to = dt.strptime(date_to_str, '%Y-%m-%d').date()
+                filters['date_to'] = date_to_str
+            except ValueError:
+                errors.append('Invalid date_to. Use YYYY-MM-DD format.')
+
+        if errors:
+            return Response({'errors': errors}, status=status.HTTP_400_BAD_REQUEST)
+
+        # ── Build filtered queryset ────────────────────────────
+        qs = (
+            FlaggedEvent.objects
+            .prefetch_related('flags')
+            .order_by('-created_at', '-id')
+        )
+
+        if severity:
+            qs = qs.filter(max_severity=severity)
+        if event_status:
+            qs = qs.filter(status=event_status)
+        if stream_type:
+            qs = qs.filter(stream_type=stream_type)
+        if date_from:
+            qs = qs.filter(created_at__gte=make_aware(dt.combine(date_from, time.min)))
+        if date_to:
+            qs = qs.filter(created_at__lte=make_aware(dt.combine(date_to, time.max)))
+
+        # ── Generate PDF ────────────────────────────────────────
+        pdf_buffer = generate_fraud_report(qs, filters)
+
+        filename = f'fraud_report_{dt.utcnow().strftime("%Y%m%d_%H%M%S")}.pdf'
+        response = HttpResponse(pdf_buffer, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
+
 
 @csrf_exempt
 def review_event(request):
@@ -120,3 +221,5 @@ def review_event(request):
             return JsonResponse({'error': str(e)}, status=500)
 
     return JsonResponse({"error": "Method not allowed"}, status=405)
+
+

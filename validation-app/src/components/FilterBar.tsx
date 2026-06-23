@@ -4,8 +4,8 @@ import type { Filters, Severity, Status, StreamType } from '../types';
 const SEVERITIES: Severity[] = ['low', 'medium', 'high', 'critical'];
 const STATUSES: Status[] = ['OPEN', 'REVIEWED', 'FALSE_POSITIVE', 'CONFIRMED'];
 const STREAM_TYPES: StreamType[] = [
-  'medicine_creation', 'stock_order', 'factory_to_stock',
-  'pharmacy_order', 'stock_to_pharmacy', 'prescription', 'prescription_dispensing',
+  'medicine_production', 'stock_order', 'factory_transfer',
+  'pharmacy_order', 'stock_transfer', 'prescription', 'dispensing',
 ];
 
 const streamLabel = (s: string) =>

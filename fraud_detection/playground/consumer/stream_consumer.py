@@ -2,6 +2,7 @@ import json
 import logging
 import signal
 import sys
+import time
 
 from confluent_kafka import Consumer, KafkaError, KafkaException
 from kafka_config import KAFKA_CONFIG, ALL_TOPICS, setup_django
@@ -24,33 +25,78 @@ logging.basicConfig(
 logger = logging.getLogger('consumer')
 
 Handler_Map = {
-        'medicine_creation.results': MedicineProductionHandler(),
-        'stock_order.results': StockOrdersHandler(),
-        'factory_transaction.results': FactoryTransfersHandler(),
-        'pharmacy_order.results': PharmacyOrdersHandler(),
-        'stock_pharmacy_txn.results': StockTransfersHandler(),
-        'prescription.results': PrescriptionGenerationHandler(),
-        'dispensing.results': PrescriptionDispensingHandler(),
+    'medicine_creation.results': MedicineProductionHandler(),
+    'stock_order.results': StockOrdersHandler(),
+    'factory_transaction.results': FactoryTransfersHandler(),
+    'pharmacy_order.results': PharmacyOrdersHandler(),
+    'stock_pharmacy_txn.results': StockTransfersHandler(),
+    'prescription.results': PrescriptionGenerationHandler(),
+    'dispensing.results': PrescriptionDispensingHandler(),
+    # 'dispensing.results': PrescriptionDispensingHandler(),
 }
 
 _running = True
+
 
 def _handle_signal(sig, frame):
     global _running
     logger.info('Shutdown signal received — draining and exiting…')
     _running = False
 
-signal.signal(signal.SIGINT,  _handle_signal)
+
+signal.signal(signal.SIGINT, _handle_signal)
 signal.signal(signal.SIGTERM, _handle_signal)
 
 
 def run():
     print("starting consuming ")
     consumer = Consumer(KAFKA_CONFIG)
-    consumer.subscribe(ALL_TOPICS)
+
+    target_topics = set(ALL_TOPICS)
+    current_subscription = set()
+
+    last_metadata_check = 0.0
+    check_interval = 60.0  # Retry checking for missing topics every 60 seconds
 
     try:
         while _running:
+            now = time.monotonic()
+
+            # ── Topic Discovery & Subscription Logic ──
+            # If we haven't found all topics yet, and it's been more than 60s since our last check
+            if current_subscription != target_topics and (now - last_metadata_check) >= check_interval:
+                try:
+                    # Fetch cluster metadata (timeout 5s so we don't block forever)
+                    cluster_meta = consumer.list_topics(timeout=5.0)
+                    existing_topics = set(cluster_meta.topics.keys())
+
+                    # Find which of our target topics actually exist right now
+                    available_targets = target_topics.intersection(existing_topics)
+
+                    # Update subscription if the available topics have changed
+                    if available_targets != current_subscription:
+                        if available_targets:
+                            consumer.subscribe(list(available_targets))
+                            logger.info('Subscribed to available topics: %s', available_targets)
+                        else:
+                            logger.info('No target topics exist in the cluster yet.')
+                        current_subscription = available_targets
+
+                    missing_topics = target_topics - current_subscription
+                    if missing_topics:
+                        logger.warning('Topics still missing (will retry in %ds): %s', check_interval, missing_topics)
+
+                except Exception as e:
+                    logger.error('Failed to fetch topic metadata: %s', e)
+
+                last_metadata_check = time.monotonic()
+
+            # ── Consume Logic ──
+            # If no topics are available yet, sleep briefly to avoid pegging the CPU, then loop again
+            if not current_subscription:
+                time.sleep(1.0)
+                continue
+
             msg = consumer.poll(timeout=1.0)
 
             if msg is None:
@@ -74,7 +120,7 @@ def run():
                 consumer.commit(message=msg)  # skip malformed message
                 continue
 
-            handler = Handler_Map[topic]
+            handler = Handler_Map.get(topic)
             if not handler:
                 logger.warning('No handler registered for topic: %s', topic)
                 consumer.commit(message=msg)
@@ -84,18 +130,16 @@ def run():
 
             result = handler.process(payload, topic)
             if result.success:
-                print("yesssssssssssssssss")
                 consumer.commit(message=msg)
                 if result.has_flags:
                     logger.warning(
                         'FRAUD FLAGS on %s stream_id=%s score=%.3f flags=%s',
                         topic,
                         result.stream_id,
-                        sum(0.1 for _ in result.flags),   # placeholder; real score in DB
+                        sum(0.1 for _ in result.flags),  # placeholder; real score in DB
                         [f['rule_id'] for f in result.flags],
                     )
             else:
-                print("nooooooooooooooooooo")
                 if 'Validation failed' in (result.error or ''):
                     logger.error('Validation error on %s — skipping: %s', topic, result.error)
                     consumer.commit(message=msg)
