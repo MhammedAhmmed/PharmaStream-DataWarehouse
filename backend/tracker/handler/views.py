@@ -85,6 +85,8 @@ def track_medicine_box(request):
                 return JsonResponse({"error": "Serial number not found in custody records"}, status=404)
 
             medicine_row=get_medicine_data(serial_number)
+            if not medicine_row:
+                return JsonResponse({"error": "Medicine data not found for the given serial number"}, status=404)
             
 
             factory_row = get_factory_data(ids[0])
