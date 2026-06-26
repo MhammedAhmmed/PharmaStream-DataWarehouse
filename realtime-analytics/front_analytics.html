@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Analytics Service — Live Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:          #0a0f1e;
+    --surface:     #111827;
+    --surface2:    #1a2235;
+    --border:      #1f2d45;
+    --accent:      #00d4ff;
+    --accent2:     #7c3aed;
+    --accent3:     #10b981;
+    --danger:      #ef4444;
+    --warn:        #f59e0b;
+    --text:        #e2e8f0;
+    --muted:       #64748b;
+    --mono:        'JetBrains Mono', monospace;
+    --sans:        'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(0.8); }
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .dot.live   { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); animation: pulse 1.5s infinite; }
+  .dot.error  { background: var(--danger); }
+  .dot.warn   { background: var(--warn); }
+
+  /* ── Layout ── */
+  main {
+    padding: 1.5rem 2rem 3rem;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .window-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .window-banner span { color: var(--accent); }
+
+  /* ── KPI cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent));
+    opacity: 0.7;
+  }
+  .kpi:hover { border-color: var(--accent-color, var(--accent)); }
+  .kpi-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .kpi-value.accent  { color: var(--accent); }
+  .kpi-value.green   { color: var(--accent3); }
+  .kpi-value.danger  { color: var(--danger); }
+  .kpi-value.warn    { color: var(--warn); }
+  .kpi-value.purple  { color: #a78bfa; }
+  .kpi-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    font-family: var(--mono);
+  }
+
+  /* ── Section grid ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 1100px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-title-icon { font-size: 1rem; }
+  .card-body { padding: 1.25rem; }
+
+  /* ── Chart wrappers ── */
+  .chart-wrap {
+    position: relative;
+    height: 220px;
+  }
+  .chart-wrap-tall {
+    position: relative;
+    height: 280px;
+  }
+
+  /* ── Ranked list ── */
+  .rank-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--surface2);
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .rank-row:hover { background: var(--border); }
+  .rank-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    width: 1.2rem;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .rank-name {
+    flex: 1;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rank-bar-wrap {
+    width: 80px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .rank-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--bar-color, var(--accent));
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .rank-count {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    width: 2.5rem;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── Rate gauges ── */
+  .gauge-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: var(--surface2);
+    border-radius: 10px;
+  }
+  .gauge-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+  }
+  .gauge-value {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  .gauge-value.safe   { color: var(--accent3); }
+  .gauge-value.medium { color: var(--warn); }
+  .gauge-value.high   { color: var(--danger); }
+
+  /* ── Event log ── */
+  .event-log {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .event-log::-webkit-scrollbar { width: 4px; }
+  .event-log::-webkit-scrollbar-track { background: transparent; }
+  .event-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-row {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  .log-time { color: var(--muted); flex-shrink: 0; }
+  .log-type { flex-shrink: 0; }
+  .log-type.factory  { color: var(--accent); }
+  .log-type.medicine { color: var(--accent3); }
+  .log-type.rejection{ color: var(--danger); }
+  .log-type.sig      { color: var(--warn); }
+  .log-msg { color: var(--text); }
+
+  /* ── Pharmacy card ── */
+  .pharmacy-stats {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .pharmacy-big {
+    font-family: var(--mono);
+    font-size: 3rem;
+    font-weight: 600;
+    color: #a78bfa;
+    line-height: 1;
+  }
+  .pharmacy-meta { display: flex; flex-direction: column; gap: 0.4rem; }
+  .pharmacy-meta-row { font-size: 0.78rem; color: var(--muted); }
+  .pharmacy-meta-row strong { color: var(--text); }
+
+  /* ── Connection banner ── */
+  .conn-banner {
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-family: var(--mono);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .conn-banner.connecting { background: #1a2235; border: 1px solid var(--warn); color: var(--warn); }
+  .conn-banner.connected  { background: #0d1f17; border: 1px solid var(--accent3); color: var(--accent3); display: none; }
+  .conn-banner.error      { background: #1f1010; border: 1px solid var(--danger); color: var(--danger); }
+
+  /* ── Trend sparkline ── */
+  canvas.spark { width: 100% !important; }
+
+  /* ── Update flash ── */
+  @keyframes flash {
+    0% { box-shadow: 0 0 0 2px var(--accent); }
+    100% { box-shadow: none; }
+  }
+  .updated { animation: flash 0.5s ease-out; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot" id="headerDot"></div>
+    ANALYTICS&nbsp;SERVICE
+  </div>
+  <div class="status-bar">
+    <div class="status-indicator">
+      <div class="dot" id="wsDot"></div>
+      <span id="wsStatus">Connecting…</span>
+    </div>
+    <div class="status-indicator">
+      <div class="dot live"></div>
+      <span>Window: <span id="windowLabel">60s</span></span>
+    </div>
+    <div class="status-indicator">
+      <div class="dot live"></div>
+      <span>Refresh: 5s</span>
+    </div>
+    <div style="color:var(--text);font-family:var(--mono)" id="lastUpdate">—</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Connection banner -->
+  <div class="conn-banner connecting" id="connBanner">
+    <span>⟳</span> Connecting to WebSocket stream at ws://localhost:8000/ws/dashboard …
+  </div>
+
+  <!-- Window info -->
+  <div class="window-banner">
+    SLIDING WINDOW:
+    <span id="bannerWindow">60s</span>
+    &nbsp;·&nbsp; SLIDE INTERVAL: <span>5s</span>
+    &nbsp;·&nbsp; TOP-N: <span>10</span>
+    &nbsp;·&nbsp; LAST SNAPSHOT: <span id="bannerTime">—</span>
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-grid">
+    <div class="kpi" style="--accent-color:var(--accent)">
+      <div class="kpi-label">Factory Events</div>
+      <div class="kpi-value accent" id="kpiFactoryEvents">—</div>
+      <div class="kpi-sub">in current window</div>
+    </div>
+    <div class="kpi" style="--accent-color:var(--accent3)">
+      <div class="kpi-label">Medicine Events</div>
+      <div class="kpi-value green" id="kpiMedicineEvents">—</div>
+      <div class="kpi-sub">in current window</div>
+    </div>
+    <div class="kpi" style="--accent-color:#a78bfa">
+      <div class="kpi-label">Active Pharmacies</div>
+      <div class="kpi-value purple" id="kpiPharmacies">—</div>
+      <div class="kpi-sub">ordering this window</div>
+    </div>
+    <div class="kpi" style="--accent-color:var(--danger)">
+      <div class="kpi-label">Total Rejections</div>
+      <div class="kpi-value danger" id="kpiRejections">—</div>
+      <div class="kpi-sub">dead-letter events</div>
+    </div>
+    <div class="kpi" style="--accent-color:var(--warn)">
+      <div class="kpi-label">Rejection Rate</div>
+      <div class="kpi-value warn" id="kpiRejRate">—</div>
+      <div class="kpi-sub">of all events</div>
+    </div>
+    <div class="kpi" style="--accent-color:var(--danger)">
+      <div class="kpi-label">Sig Failures</div>
+      <div class="kpi-value danger" id="kpiSigRate">—</div>
+      <div class="kpi-sub">invalid signature rate</div>
+    </div>
+  </div>
+
+  <!-- Row 1: factories + medicines -->
+  <div class="grid-2">
+
+    <!-- Top Factories -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">🏭</span> Top Producing Factories</div>
+        <span style="font-size:0.7rem;font-family:var(--mono);color:var(--muted)" id="factoryCount">0 active</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="margin-bottom:1rem">
+          <canvas id="factoryChart"></canvas>
+        </div>
+        <div class="rank-list" id="factoryRankList"></div>
+      </div>
+    </div>
+
+    <!-- Top Medicines -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">💊</span> Most Requested Medicines</div>
+        <span style="font-size:0.7rem;font-family:var(--mono);color:var(--muted)" id="medicineCount">0 types</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="margin-bottom:1rem">
+          <canvas id="medicineChart"></canvas>
+        </div>
+        <div class="rank-list" id="medicineRankList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: rejection breakdown + security + pharmacy -->
+  <div class="grid-3">
+
+    <!-- Rejection Analysis -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">⚠️</span> Rejection Breakdown</div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap-tall">
+          <canvas id="rejectionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security & Rates -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">🔐</span> Security & Reliability</div>
+      </div>
+      <div class="card-body">
+        <div class="gauge-grid" style="margin-bottom:1.25rem">
+          <div class="gauge">
+            <div class="gauge-label">Rejection Rate</div>
+            <div class="gauge-value" id="gaugeRej">—</div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-label">Sig Failure Rate</div>
+            <div class="gauge-value" id="gaugeSig">—</div>
+          </div>
+        </div>
+        <div class="rank-list" id="sigFailList"></div>
+      </div>
+    </div>
+
+    <!-- Pharmacy Analytics -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">🏥</span> Pharmacy Activity</div>
+      </div>
+      <div class="card-body">
+        <div class="pharmacy-stats" style="margin-bottom:1.5rem">
+          <div class="pharmacy-big" id="pharmAvg">—</div>
+          <div class="pharmacy-meta">
+            <div class="pharmacy-meta-row">avg orders / pharmacy</div>
+            <div class="pharmacy-meta-row">Active: <strong id="pharmActive">—</strong></div>
+            <div class="pharmacy-meta-row">Window: <strong>60s</strong></div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="pharmacyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 3: trend chart + event log -->
+  <div class="grid-2">
+
+    <!-- Trend over time -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">📈</span> Event Volume Trend</div>
+        <span style="font-size:0.7rem;font-family:var(--mono);color:var(--muted)">last 30 snapshots</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap-tall">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live event log -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="card-title-icon">📋</span> Live Snapshot Log</div>
+        <span style="font-size:0.7rem;font-family:var(--mono);color:var(--muted)" id="logCount">0 snapshots</span>
+      </div>
+      <div class="card-body">
+        <div class="event-log" id="eventLog"></div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// ─── Config ──────────────────────────────────────────────────────────────────
+const WS_URL = "ws://localhost:8000/ws/dashboard";
+const RECONNECT_MS = 3000;
+const MAX_HISTORY  = 30;
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let history = [];   // array of metric snapshots for trend chart
+let logCount = 0;
+let charts   = {};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function fmt(n) {
+  if (n === undefined || n === null || n === '—') return '—';
+  if (typeof n === 'number') return n.toLocaleString();
+  return n;
+}
+
+function fmtPct(n) {
+  if (n === undefined || n === null) return '—';
+  return (n * 100).toFixed(1) + '%';
+}
+
+function rateClass(rate) {
+  if (rate < 0.05) return 'safe';
+  if (rate < 0.15) return 'medium';
+  return 'high';
+}
+
+function now() {
+  return new Date().toLocaleTimeString('en-GB', { hour12: false });
+}
+
+// ─── Chart defaults ───────────────────────────────────────────────────────────
+Chart.defaults.color           = '#64748b';
+Chart.defaults.borderColor     = '#1f2d45';
+Chart.defaults.font.family     = "'JetBrains Mono', monospace";
+Chart.defaults.font.size       = 11;
+Chart.defaults.plugins.legend.display = false;
+
+const PALETTE = [
+  '#00d4ff','#7c3aed','#10b981','#f59e0b','#ef4444',
+  '#06b6d4','#8b5cf6','#34d399','#fbbf24','#f87171',
+];
+
+function chartOpts(type) {
+  const base = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 400 },
+    plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: '#111827',
+      borderColor: '#1f2d45',
+      borderWidth: 1,
+      titleColor: '#e2e8f0',
+      bodyColor: '#64748b',
+      padding: 10,
+    }},
+  };
+  if (type === 'bar') {
+    base.scales = {
+      x: { grid: { color: '#1f2d45' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: '#1f2d45' }, ticks: { color: '#64748b' }, beginAtZero: true },
+    };
+  }
+  if (type === 'line') {
+    base.scales = {
+      x: { grid: { color: '#1f2d4566' }, ticks: { color: '#64748b', maxTicksLimit: 8 } },
+      y: { grid: { color: '#1f2d4566' }, ticks: { color: '#64748b' }, beginAtZero: true },
+    };
+  }
+  return base;
+}
+
+// ─── Init charts ─────────────────────────────────────────────────────────────
+function initCharts() {
+  // Factory bar chart
+  charts.factory = new Chart($('factoryChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE[0] + 'cc', borderColor: PALETTE[0], borderWidth: 1, borderRadius: 4 }] },
+    options: chartOpts('bar'),
+  });
+
+  // Medicine horizontal bar
+  charts.medicine = new Chart($('medicineChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE[2] + 'cc', borderColor: PALETTE[2], borderWidth: 1, borderRadius: 4 }] },
+    options: { ...chartOpts('bar'), indexAxis: 'y' },
+  });
+
+  // Rejection doughnut
+  charts.rejection = new Chart($('rejectionChart').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE.map(c => c + 'cc'), borderColor: '#0a0f1e', borderWidth: 2 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 400 },
+      cutout: '65%',
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#64748b', padding: 12, font: { size: 10 } } },
+        tooltip: { backgroundColor: '#111827', borderColor: '#1f2d45', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#64748b', padding: 10 },
+      },
+    },
+  });
+
+  // Pharmacy trend (doughnut showing active vs total capacity hint)
+  charts.pharmacy = new Chart($('pharmacyChart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: ['Active Pharmacies', 'Avg Orders'], datasets: [
+      { data: [0, 0], backgroundColor: ['#a78bfacc', '#7c3aedcc'], borderColor: ['#a78bfa', '#7c3aed'], borderWidth: 1, borderRadius: 4 }
+    ]},
+    options: chartOpts('bar'),
+  });
+
+  // Trend line chart
+  charts.trend = new Chart($('trendChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Factory', data: [], borderColor: PALETTE[0], backgroundColor: PALETTE[0] + '22', fill: true, tension: 0.4, pointRadius: 2 },
+        { label: 'Medicine', data: [], borderColor: PALETTE[2], backgroundColor: PALETTE[2] + '22', fill: true, tension: 0.4, pointRadius: 2 },
+        { label: 'Rejections', data: [], borderColor: PALETTE[4], backgroundColor: PALETTE[4] + '22', fill: true, tension: 0.4, pointRadius: 2 },
+      ],
+    },
+    options: {
+      ...chartOpts('line'),
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { color: '#64748b', padding: 16, boxWidth: 12, font: { size: 10 } },
+        },
+        tooltip: { backgroundColor: '#111827', borderColor: '#1f2d45', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#64748b', padding: 10, mode: 'index', intersect: false },
+      },
+    },
+  });
+}
+
+// ─── Render rank list ─────────────────────────────────────────────────────────
+function renderRankList(containerId, items, color, maxCount) {
+  const el = $(containerId);
+  if (!items || items.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.78rem;padding:0.5rem 0">No data in current window</div>';
+    return;
+  }
+  const max = maxCount || items[0].count || 1;
+  el.innerHTML = items.slice(0, 5).map((item, i) => `
+    <div class="rank-row">
+      <div class="rank-num">${i + 1}</div>
+      <div class="rank-name" title="${item.entity}">${item.entity}</div>
+      <div class="rank-bar-wrap">
+        <div class="rank-bar" style="width:${Math.round((item.count/max)*100)}%;--bar-color:${color}"></div>
+      </div>
+      <div class="rank-count">${item.count}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Render sig failure list ──────────────────────────────────────────────────
+function renderSigList(items) {
+  const el = $('sigFailList');
+  if (!items || items.length === 0) {
+    el.innerHTML = '<div style="color:var(--accent3);font-size:0.78rem;padding:0.5rem 0">✓ No signature failures</div>';
+    return;
+  }
+  const max = items[0].count || 1;
+  el.innerHTML = '<div style="font-size:0.68rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem">Entities with failures</div>'
+    + items.slice(0, 4).map((item, i) => `
+    <div class="rank-row">
+      <div class="rank-num">${i + 1}</div>
+      <div class="rank-name">${item.entity}</div>
+      <div class="rank-bar-wrap">
+        <div class="rank-bar" style="width:${Math.round((item.count/max)*100)}%;--bar-color:var(--warn)"></div>
+      </div>
+      <div class="rank-count">${item.count}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Add log entry ────────────────────────────────────────────────────────────
+function addLog(data) {
+  logCount++;
+  $('logCount').textContent = logCount + ' snapshots';
+  const log = $('eventLog');
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `
+    <span class="log-time">${now()}</span>
+    <span class="log-type factory">FAC:${data.total_factory_events ?? 0}</span>
+    <span class="log-type medicine">MED:${data.total_medicine_events ?? 0}</span>
+    <span class="log-type rejection">REJ:${data.total_rejections ?? 0}</span>
+    <span class="log-type sig">SIG:${data.total_invalid_signatures ?? 0}</span>
+    <span class="log-msg" style="color:var(--muted)">rej_rate=${fmtPct(data.rejection_rate)}</span>
+  `;
+  log.insertBefore(row, log.firstChild);
+  // keep max 50 entries
+  while (log.children.length > 50) log.removeChild(log.lastChild);
+}
+
+// ─── Main update function ─────────────────────────────────────────────────────
+function applySnapshot(data) {
+  const t = now();
+
+  // ── KPI cards
+  $('kpiFactoryEvents').textContent  = fmt(data.total_factory_events);
+  $('kpiMedicineEvents').textContent = fmt(data.total_medicine_events);
+  $('kpiPharmacies').textContent     = fmt(data.active_pharmacies);
+  $('kpiRejections').textContent     = fmt(data.total_rejections);
+  $('kpiRejRate').textContent        = fmtPct(data.rejection_rate);
+  $('kpiSigRate').textContent        = fmtPct(data.invalid_signature_rate);
+
+  // ── Factory chart
+  const factories = data.top_factories || [];
+  charts.factory.data.labels   = factories.map(f => f.entity);
+  charts.factory.data.datasets[0].data = factories.map(f => f.count);
+  charts.factory.update();
+  $('factoryCount').textContent = factories.length + ' active';
+  renderRankList('factoryRankList', factories, '#00d4ff');
+
+  // ── Medicine chart
+  const medicines = data.top_medicines || [];
+  charts.medicine.data.labels   = medicines.map(m => m.entity);
+  charts.medicine.data.datasets[0].data = medicines.map(m => m.count);
+  charts.medicine.update();
+  $('medicineCount').textContent = medicines.length + ' types';
+  renderRankList('medicineRankList', medicines, '#10b981');
+
+  // ── Rejection doughnut
+  const rejections = data.top_rejections || [];
+  charts.rejection.data.labels   = rejections.map(r => r.entity);
+  charts.rejection.data.datasets[0].data = rejections.map(r => r.count);
+  charts.rejection.update();
+
+  // ── Gauge values
+  const rj = data.rejection_rate ?? 0;
+  const sg = data.invalid_signature_rate ?? 0;
+  $('gaugeRej').textContent = fmtPct(rj);
+  $('gaugeRej').className   = 'gauge-value ' + rateClass(rj);
+  $('gaugeSig').textContent = fmtPct(sg);
+  $('gaugeSig').className   = 'gauge-value ' + rateClass(sg);
+
+  // ── Sig failure list
+  renderSigList(data.top_sig_failure_entities);
+
+  // ── Pharmacy
+  $('pharmAvg').textContent    = data.avg_orders_per_pharmacy ?? '—';
+  $('pharmActive').textContent = fmt(data.active_pharmacies);
+  charts.pharmacy.data.datasets[0].data = [data.active_pharmacies ?? 0, data.avg_orders_per_pharmacy ?? 0];
+  charts.pharmacy.update();
+
+  // ── Trend history
+  history.push({
+    t,
+    factory:   data.total_factory_events ?? 0,
+    medicine:  data.total_medicine_events ?? 0,
+    rejection: data.total_rejections ?? 0,
+  });
+  if (history.length > MAX_HISTORY) history.shift();
+
+  charts.trend.data.labels                 = history.map(h => h.t);
+  charts.trend.data.datasets[0].data       = history.map(h => h.factory);
+  charts.trend.data.datasets[1].data       = history.map(h => h.medicine);
+  charts.trend.data.datasets[2].data       = history.map(h => h.rejection);
+  charts.trend.update();
+
+  // ── Log
+  addLog(data);
+
+  // ── Timestamp
+  $('lastUpdate').textContent  = t;
+  $('bannerTime').textContent  = t;
+}
+
+// ─── WebSocket connection ─────────────────────────────────────────────────────
+function setStatus(state) {
+  const dot    = $('wsDot');
+  const label  = $('wsStatus');
+  const banner = $('connBanner');
+  const hDot   = $('headerDot');
+  if (state === 'connected') {
+    dot.className = 'dot live';
+    label.textContent = 'Live';
+    banner.style.display = 'none';
+    hDot.style.background = 'var(--accent3)';
+  } else if (state === 'connecting') {
+    dot.className = 'dot warn';
+    label.textContent = 'Connecting…';
+    banner.className = 'conn-banner connecting';
+    banner.style.display = 'flex';
+    hDot.style.background = 'var(--warn)';
+  } else {
+    dot.className = 'dot error';
+    label.textContent = 'Disconnected';
+    banner.className = 'conn-banner error';
+    banner.innerHTML = '<span>✕</span> Lost connection. Reconnecting in 3s…';
+    banner.style.display = 'flex';
+    hDot.style.background = 'var(--danger)';
+  }
+}
+
+function connect() {
+  setStatus('connecting');
+  const ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    setStatus('connected');
+  };
+
+  ws.onmessage = (evt) => {
+    try {
+      const data = JSON.parse(evt.data);
+      applySnapshot(data);
+    } catch(e) {
+      console.error('Parse error:', e);
+    }
+  };
+
+  ws.onerror = () => setStatus('error');
+
+  ws.onclose = () => {
+    setStatus('error');
+    setTimeout(connect, RECONNECT_MS);
+  };
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+initCharts();
+connect();
+</script>
+</body>
+</html>
